@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Fake Certificate Recognition</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        #output { background-color: #f4f4f4; padding: 15px; border: 1px solid #ddd; white-space: pre-wrap; }
+        button { padding: 10px 15px; background-color: #4CAF50; color: white; border: none; cursor: pointer; margin-top: 10px; }
+        input { padding: 8px; border: 1px solid #ccc; }
+    </style>
+</head>
+<body>
+<h2>Fake Certificate Recognition Service</h2>
+<p>Upload a certificate image to analyze it for common signs of a fake document using Tesseract OCR.</p>
+
+<input type="file" id="file" accept="image/*">
+<button onclick="upload()">Check Certificate</button>
+
+<h3>Analysis Result:</h3>
+<pre id="output">No file uploaded yet.</pre>
+
+<script>
+    async function upload() {
+        const f = document.getElementById("file").files[0];
+        if (!f) {
+            alert("Please select a file");
+            return;
+        }
+
+        const fd = new FormData();
+        fd.append("file", f);
+
+        document.getElementById("output").innerText = "Processing OCR... Please wait a moment.";
+
+        try {
+            const res = await fetch("/upload", {
+                method: "POST",
+                body: fd
+            });
+
+            if (!res.ok) {
+                document.getElementById("output").innerText = "Error: Server returned status " + res.status;
+                return;
+            }
+
+            const json = await res.json();
+            document.getElementById("output").innerText = JSON.stringify(json, null, 2);
+
+        } catch (error) {
+            document.getElementById("output").innerText = "Error: Could not connect to server. Is the Spring Boot application running?";
+        }
+    }
+</script>
+</body>
+</html>
